@@ -1,15 +1,20 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#a51f2b"><title>Цена вопроса</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#a51f2b">
+  <title>Цена вопроса</title>
   <link rel="stylesheet" href="/style.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="/socket.io/socket.io.js"></script>
 </head>
 <body>
   <div class="snow" aria-hidden="true">❄ ✦ ❄ ✧ ❄ ✦ ❄</div>
-  <header class="topbar"><div class="brand"><span class="brand-mark">❄</span><div><b>ЦЕНА ВОПРОСА</b><small>НОВОГОДНЯЯ ИГРА</small></div></div><div id="roomBadge" class="room-badge hidden"></div></header>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">❄</span><div><b>ЦЕНА ВОПРОСА</b><small>НОВОГОДНЯЯ ИГРА</small></div></div>
+    <div id="roomBadge" class="room-badge hidden"></div>
+  </header>
   <main>
     <section id="home" class="screen active">
       <div class="hero"><div class="hero-tag">HOLIDAY PARTY GAME · 2027</div><div class="hero-art">🎄</div><h1>На что ты<br><em>готов?</em></h1><p>Друзья, безумные задания и миллион причин посмеяться.</p></div>
@@ -19,7 +24,19 @@
         <button id="createBtn" class="primary">＋ Создать комнату</button>
         <div class="or">ИЛИ ПРИСОЕДИНИТЬСЯ</div>
         <div class="join-row"><input id="roomCode" maxlength="5" placeholder="КОД КОМНАТЫ"><button id="joinBtn" class="secondary">Войти</button></div>
-        <p class="hint">Комната рассчитана на 2–8 игроков. Для вашей компании идеально — 6–8.</p>
+        <p class="hint">2–8 игроков · 4 круга · ответы и подсчёт очков автоматически.</p>
+      </div>
+      <div class="game-guide panel">
+        <b>КАК ИГРАТЬ?</b>
+        <div><span>1</span><p>Создай комнату и пригласи друзей по коду.</p></div>
+        <div><span>2</span><p>После старта игра сама выдаёт карточки по очереди.</p></div>
+        <div><span>3</span><p>Выбирай ответ на экране. В некоторых карточках отвечают все.</p></div>
+        <div><span>4</span><p>Очки начисляются автоматически. После 4 кругов игра объявит победителя.</p></div>
+      </div>
+      <div class="store-teaser panel">
+        <div class="store-teaser-icon">🎁</div>
+        <div class="store-teaser-copy"><b>Магазин подарков</b><small>Копи бонусные очки и обменивай их на реальные призы.</small><span id="homePoints">Открой магазин, чтобы узнать свой баланс</span></div>
+        <button id="openStoreBtn" class="secondary store-open">Открыть</button>
       </div>
     </section>
 
@@ -27,8 +44,8 @@
       <div class="section-head"><div><span class="eyebrow">КОМНАТА ОЖИДАНИЯ</span><h2>Собираем компанию</h2></div><div class="tree-small">🎄</div></div>
       <div class="code-card"><span>КОД КОМНАТЫ</span><strong id="lobbyCode">-----</strong><button id="copyCode" class="copy">Копировать</button><small>Отправь код друзьям или поделись ссылкой-приглашением.</small><button id="shareBtn" class="share">Поделиться приглашением ↗</button></div>
       <div class="players-head"><b>ИГРОКИ</b><span id="playerCount">0/8</span></div><div id="playerList" class="player-list"></div>
-      <div id="hostControls" class="host-controls"><button id="startBtn" class="primary" disabled>Начать игру</button><small>Начать может только создатель комнаты. Нужно минимум 2 игрока.</small></div>
-      <div id="guestNote" class="notice hidden">Ты в комнате! Ждём, пока ведущий начнёт игру.</div>
+      <div id="hostControls" class="host-controls"><button id="startBtn" class="primary" disabled>Начать игру</button><small>Начать может создатель комнаты. После старта пройдут 4 круга; ответы, подсчёт очков и победитель определяются автоматически.</small></div>
+      <div id="guestNote" class="notice hidden">Ты в комнате! Ждём, пока создатель запустит игру. После старта все отвечают самостоятельно — ведущему не нужно оценивать ответы.</div>
     </section>
 
     <section id="game" class="screen">
@@ -36,24 +53,55 @@
       <div class="round-track"><span id="roundLabel">РАУНД 1 ИЗ 4</span><div class="track"><i id="roundProgress"></i></div></div>
       <div class="current-player" id="currentPlayer"></div>
       <div id="cardArea" class="game-card"><div class="card-back">🎁<span>СЛЕДУЮЩАЯ КАРТОЧКА</span></div></div>
+      <div id="answerPanel" class="answer-panel hidden"></div>
       <div id="hostGameControls" class="game-controls">
-        <div id="decisionButtons" class="decision-buttons hidden"><button id="successBtn" class="primary">✓ Выполнено</button><button id="declineBtn" class="secondary">Отказ / не выполнено</button></div>
-        <div id="whoPicker" class="who-picker hidden"><span>Кого выбирает компания?</span><div id="whoPlayers"></div></div>
-        <button id="drawBtn" class="primary">Вытянуть карточку</button>
-        <button id="nextBtn" class="secondary hidden">Следующий игрок →</button>
-        <button id="finishBtn" class="text-button">Завершить игру</button>
+        <button id="finishBtn" class="text-button">Завершить игру досрочно</button>
       </div>
-      <div id="guestGameNote" class="notice hidden">Сейчас ход другого игрока. Следи за заданием и помогай оценивать результат!</div>
+      <div id="guestGameNote" class="notice hidden">Все игроки выбирают ответы сами. Правильность, голоса, награды и победитель определяются автоматически — ведущий не оценивает задания.</div>
       <div class="leaderboard"><div class="players-head"><b>ТАБЛИЦА ИГРОКОВ</b><span>₽</span></div><div id="gamePlayers"></div></div>
     </section>
 
     <section id="result" class="screen">
-      <div class="winner-hero"><div class="confetti">✦ ✧ ❄ ✦</div><div class="trophy">🏆</div><span class="eyebrow">ИГРА ОКОНЧЕНА</span><h1>Вот это<br><em>победа!</em></h1><p id="winnerText"></p></div>
+      <div class="winner-hero"><div class="confetti">✦ ✧ ❄ ✦</div><div class="trophy">🏆</div><span class="eyebrow">ИГРА ОКОНЧЕНА</span><h1>Вот это<br><em>победа!</em></h1><p id="winnerText"></p><p class="hint">Бонусные очки за результат начисляются в магазин подарков.</p></div>
       <div id="finalRanking" class="ranking"></div>
       <div id="resultHostControls" class="host-controls"><button id="againBtn" class="primary">Сыграть ещё раз</button></div>
       <button id="homeBtn" class="text-button">На главный экран</button>
+      <button id="resultStoreBtn" class="secondary">🎁 Перейти в магазин</button>
+    </section>
+
+    <section id="store" class="screen">
+      <div class="section-head"><div><span class="eyebrow">БОНУСНАЯ ПРОГРАММА</span><h2>Магазин подарков</h2></div><div class="tree-small">🎁</div></div>
+      <div class="wallet-card"><span>ТВОИ НАКОПЛЕННЫЕ ОЧКИ</span><strong id="storePoints">—</strong><small id="storeUserLabel">Баланс привязан к твоему Telegram-аккаунту</small></div>
+      <div id="storeMessage" class="notice hidden"></div>
+      <div class="store-tabs">
+        <button id="storeCatalogTab" class="tab active">Подарки</button>
+        <button id="storeOrdersTab" class="tab">Мои заявки</button>
+        <button id="storeAdminTab" class="tab hidden">Управление</button>
+      </div>
+      <div id="storeCatalogPane">
+        <div id="giftGrid" class="gift-grid"><div class="empty-state">Загружаем подарки…</div></div>
+      </div>
+      <div id="storeOrdersPane" class="hidden">
+        <div id="myOrders" class="order-list"><div class="empty-state">Здесь появятся твои заявки на подарки.</div></div>
+      </div>
+      <div id="storeAdminPane" class="hidden">
+        <div class="panel admin-panel">
+          <h3>Добавить подарок</h3>
+          <form id="giftForm">
+            <label for="giftName">Название подарка</label><input id="giftName" maxlength="80" placeholder="Например, Шоколадка" required>
+            <div class="form-row"><div><label for="giftEmoji">Эмодзи</label><input id="giftEmoji" maxlength="8" value="🎁"></div><div><label for="giftPricePoints">Цена в очках</label><input id="giftPricePoints" type="number" min="1" step="1" placeholder="5000" required></div></div>
+            <label for="giftDescription">Описание</label><input id="giftDescription" maxlength="240" placeholder="Коротко о подарке">
+            <div class="form-row"><div><label for="giftRealPrice">Реальная цена, ₽</label><input id="giftRealPrice" type="number" min="0" step="0.01" placeholder="500"></div><div><label for="giftStock">Количество</label><input id="giftStock" type="number" min="0" step="1" placeholder="Без лимита"></div></div>
+            <button class="primary" type="submit">＋ Добавить в магазин</button>
+          </form>
+        </div>
+        <div class="panel admin-panel"><h3>Каталог</h3><div id="adminGiftList" class="admin-list"></div></div>
+        <div class="panel admin-panel"><h3>Заявки игроков</h3><div id="adminOrderList" class="admin-list"></div></div>
+      </div>
+      <button id="storeBackBtn" class="text-button">← Вернуться</button>
     </section>
   </main>
   <div id="toast" class="toast"></div>
   <script src="/app.js"></script>
-</body></html>
+</body>
+</html>

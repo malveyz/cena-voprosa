@@ -1,13 +1,20 @@
 {
   "name": "cena-voprosa-telegram-mini-app",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Realtime party game Telegram Mini App",
+  "description": "Telegram Mini App — party game with automatic scoring, voting and rewards shop",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
-  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "express": "^4.21.2",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "pg": "^8.13.1"
   }
 }
